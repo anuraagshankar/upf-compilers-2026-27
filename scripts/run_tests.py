@@ -20,28 +20,28 @@ BUILD = ROOT / "build"
 TIMEOUT = 10  # seconds
 SCREEN = "screen.txt"  # everything the program printed
 
-# For each practical: its program, its input file, and for each expected file,
-# the actual file it is compared with. Only the expected files a test has are
-# compared.
+# For each practical: its program, its possible input files (a test has one of
+# them), and for each expected file, the actual file it is compared with. Only
+# the expected files a test has are compared.
 PRACTICALS = {
     "p0_sample": {
         "program": "replace",
-        "input": "input.c",
+        "inputs": ["input.c"],
         "compare": {"expected.c": "input_out.c", "expected.txt": SCREEN},
     },
     "p1_preprocessor": {
         "program": "preprocessor",
-        "input": "input.c",
+        "inputs": ["input.c"],
         "compare": {"expected.c": "input_pp.c", "expected.txt": SCREEN},
     },
     "p2_scanner": {
         "program": "scanner",
-        "input": "input.c",
+        "inputs": ["input.c"],
         "compare": {"expected.cscn": "input.cscn", "expected.txt": SCREEN},
     },
     "p3_parser": {
         "program": "parser",
-        "input": "input.cscn",
+        "inputs": ["input.cscn", "input.c"],
         "compare": {
             "expected_p3dbg.txt": "input_p3dbg.txt",
             "expected_result.txt": "input_p3dbg.txt",
@@ -71,8 +71,11 @@ def run_test(practical, test):
     """Runs one test. Returns a list of problems (empty if it passes)."""
     config = PRACTICALS[practical]
     expected = [name for name in config["compare"] if (test / name).exists()]
-    if not (test / config["input"]).exists():
-        return [f"{config['input']} is missing"]
+    inputs = [name for name in config["inputs"] if (test / name).exists()]
+    if not inputs:
+        return [" or ".join(config["inputs"]) + " is missing"]
+    if len(inputs) > 1:
+        return ["there must be only one input: " + " or ".join(inputs)]
     if not expected:
         return ["there are no expected files"]
     program = find_program(config["program"])
@@ -90,7 +93,7 @@ def run_test(practical, test):
     args = shlex.split(args_file.read_text()) if args_file.exists() else []
     try:
         result = subprocess.run(
-            [str(program), *args, config["input"]], cwd=folder, timeout=TIMEOUT,
+            [str(program), *args, inputs[0]], cwd=folder, timeout=TIMEOUT,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     except subprocess.TimeoutExpired:
         return [f"the program did not finish in {TIMEOUT} seconds"]

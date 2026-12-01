@@ -3,7 +3,8 @@ project(compilers C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+# Programs always go directly into build/ (Visual Studio would use build/Debug/)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_BINARY_DIR}>)
 add_compile_options(-Wall)
 
 # Any module can be included from the top folder, e.g. #include "p1_preprocessor/src/name.h"
