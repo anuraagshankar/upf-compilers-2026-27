@@ -3,8 +3,8 @@
 Build the programs first, then run this script:
     cmake -S . -B build
     cmake --build build
-    python3 scripts/run_tests.py          (all practicals)
-    python3 scripts/run_tests.py p1       (only one)
+    python3 scripts/run_tests.py                     (all practicals)
+    python3 scripts/run_tests.py p1_preprocessor     (only one)
 
 Each test runs on a copy in build/tests/, where the actual results are left.
 """
@@ -24,22 +24,22 @@ SCREEN = "screen.txt"  # everything the program printed
 # the actual file it is compared with. Only the expected files a test has are
 # compared.
 PRACTICALS = {
-    "p0": {
+    "p0_sample": {
         "program": "replace",
         "input": "input.c",
         "compare": {"expected.c": "input_out.c", "expected.txt": SCREEN},
     },
-    "p1": {
+    "p1_preprocessor": {
         "program": "preprocessor",
         "input": "input.c",
         "compare": {"expected.c": "input_pp.c", "expected.txt": SCREEN},
     },
-    "p2": {
+    "p2_scanner": {
         "program": "scanner",
         "input": "input.c",
         "compare": {"expected.cscn": "input.cscn", "expected.txt": SCREEN},
     },
-    "p3": {
+    "p3_parser": {
         "program": "parser",
         "input": "input.cscn",
         "compare": {
@@ -47,7 +47,7 @@ PRACTICALS = {
             "expected_result.txt": "input_p3dbg.txt",
             "expected.txt": SCREEN,
         },
-        "extra_files": "p3/languages",  # copied next to the input
+        "extra_files": "p3_parser/languages",  # copied next to the input
     },
 }
 # Compared only with the last line of the actual file.

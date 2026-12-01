@@ -8,12 +8,12 @@
 ## Contents
 
 - `handouts/`: the handout of each practical.
-- `common/`: modules used by several practicals.
-- `p0/`: example program.
-- `p1/`: pre-processor.
-- `p2/`: scanner.
-- `p3/`: parser. Its language files are in `p3/languages/`.
-- `compiler/`: the three practicals in a row (bonus).
+- `shared/`: modules used by several practicals.
+- `p0_sample/`: example program.
+- `p1_preprocessor/`: pre-processor.
+- `p2_scanner/`: scanner.
+- `p3_parser/`: parser. Its language files are in `p3_parser/languages/`.
+- `p4_compiler/`: the three practicals in a row (bonus).
 - `scripts/`: the test script.
 
 Each practical has its main program (`main.c`), its modules (`src/`), its tests (`tests/`) and its documentation (`docs/`).
