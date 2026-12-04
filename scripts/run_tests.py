@@ -55,9 +55,9 @@ LAST_LINE_ONLY = {"expected_result.txt"}
 
 
 def read_lines(path):
-    """Lines of a file. Windows line endings and the final newline are ignored."""
+    """Lines of a file. Empty lines (or with only spaces) and Windows line endings are ignored."""
     text = path.read_bytes().decode("utf-8", errors="replace")
-    return text.replace("\r\n", "\n").removesuffix("\n").split("\n")
+    return [line for line in text.replace("\r\n", "\n").split("\n") if line.strip()]
 
 
 def find_program(name):
