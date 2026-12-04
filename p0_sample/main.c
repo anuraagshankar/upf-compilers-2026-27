@@ -6,7 +6,7 @@
  */
 #include <stdio.h>
 #include <string.h>
-#include "src/replace.h"      // our own module, in src/
+#include "p0_sample/src/replace.h"      // our own module, by its path from the top folder
 
 // Builds the name of the output file from the name of the input file.
 // Example: "input.c" becomes "input_out.c"

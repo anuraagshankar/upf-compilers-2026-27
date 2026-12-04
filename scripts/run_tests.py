@@ -79,6 +79,10 @@ def run_test(practical, test):
         return ["there must be only one input: " + " or ".join(inputs)]
     if not expected:
         return ["there are no expected files"]
+    unknown = sorted(path.name for path in test.glob("expected*") if path.name not in config["compare"])
+    if unknown:
+        return [f"unknown expected file: {name} ({practical} uses {', '.join(config['compare'])})"
+                for name in unknown]
     program = find_program(config["program"])
     if program is None:
         return [f"program '{config['program']}' not found: build it first"]
@@ -86,15 +90,18 @@ def run_test(practical, test):
     # Copy the test without its expected files, and run the program there.
     folder = BUILD / "tests" / practical / test.name
     shutil.rmtree(folder, ignore_errors=True)
-    if "extra_files" in config:
+    if "extra_files" in config and (ROOT / config["extra_files"]).is_dir():
         shutil.copytree(ROOT / config["extra_files"], folder)
     shutil.copytree(test, folder, ignore=shutil.ignore_patterns("expected*"),
                     dirs_exist_ok=True)
     args_file = folder / "args.txt"
     args = shlex.split(args_file.read_text()) if args_file.exists() else []
     try:
+        # argv[0] is only the program name (e.g. "preprocessor"), not its full
+        # path, so that it is the same on every computer
         result = subprocess.run(
-            [str(program), *args, inputs[0]], cwd=folder, timeout=TIMEOUT,
+            [config["program"], *args, inputs[0]], executable=str(program),
+            cwd=folder, timeout=TIMEOUT,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     except subprocess.TimeoutExpired:
         return [f"the program did not finish in {TIMEOUT} seconds"]
@@ -119,7 +126,8 @@ def run_test(practical, test):
 
 
 def main():
-    selected = sys.argv[1:] or list(PRACTICALS)
+    # A trailing / or \ (e.g. from tab completion) is ignored
+    selected = [name.rstrip("/\\") for name in sys.argv[1:]] or list(PRACTICALS)
     for practical in selected:
         if practical not in PRACTICALS:
             sys.exit(f"Unknown practical: {practical}")
@@ -131,6 +139,9 @@ def main():
             print("  skipped: not started (no .c files in src/)")
             continue
         tests_folder = ROOT / practical / "tests"
+        if not tests_folder.is_dir():
+            print(f"  no tests: the folder {practical}/tests/ is missing")
+            continue
         tests = sorted(path for path in tests_folder.iterdir() if path.is_dir())
         if not tests:
             print("  no tests")
