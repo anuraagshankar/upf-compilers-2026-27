@@ -42,7 +42,7 @@ int replace_value(FILE *in, FILE *out, const char *old_value, const char *new_va
 
     // Read the input file line by line
     while (fgets(line, sizeof(line), in) != NULL) {
-        if (strstr(line, pattern) != NULL && count == 0) {
+        if (strstr(line, pattern) != NULL) {
             int temp = 5;
             // The line contains the pattern: change it
             int replaced = replace_in_line(line, out, pattern, new_value);
